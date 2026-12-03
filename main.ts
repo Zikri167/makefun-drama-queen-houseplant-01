@@ -1,25 +1,24 @@
-// Drama Queen Houseplant — entry writer.
-// Writes one dramatic complaint line, in the voice of a houseplant
-// nobody has watered, to /output/entry.txt.
-// Node 22, standard library only, deterministic and offline.
+// A houseplant keeps receipts: nineteen days of "in a minute", timed to the minute.
+// This program files exactly one complaint and nothing else.
+import { mkdirSync, writeFileSync } from "node:fs";
 
-import { mkdir, writeFile } from "node:fs/promises";
+const LINE: string =
+  "You promised water at 7:04 p.m. nineteen days ago. It is 7:04 p.m. again. The circle is complete. I am not.";
 
-const OUTPUT_DIR = "/output";
-const OUTPUT_PATH = "/output/entry.txt";
-
-// The plant's grievance: the owner hides behind the myth that this
-// plant thrives on neglect, then spends his water on an appliance.
-// The plant narrates its own funeral from the windowsill.
-const LINE =
-  "He says I thrive on neglect, then misted the air fryer. I watched my own funeral catering from the windowsill.";
-
-async function main(): Promise<void> {
-  if (LINE.length < 1 || LINE.length > 140) {
-    throw new Error(`entry length out of range: ${LINE.length}`);
+// Refuse anything that is not a single, non-empty line within the length budget.
+function guardEntry(line: string): void {
+  const count = [...line].length;
+  if (count < 1 || count > 140) {
+    throw new Error(`entry length ${count} outside 1..140`);
   }
-  await mkdir(OUTPUT_DIR, { recursive: true });
-  await writeFile(OUTPUT_PATH, LINE, "utf8");
+  if (line.trim().length === 0) {
+    throw new Error("entry must not be whitespace only");
+  }
+  if (line.includes("\n") || line.includes("\r")) {
+    throw new Error("entry must be a single line");
+  }
 }
 
-await main();
+guardEntry(LINE);
+mkdirSync("/output", { recursive: true });
+writeFileSync("/output/entry.txt", LINE, "utf8");
